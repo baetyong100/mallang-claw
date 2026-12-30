@@ -230,6 +230,8 @@ const KEY='mallang-claw-v1';let cfg={npc:{},pc:{},lines:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)cfg={...cfg,...s}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}};
 /* OOC: 아래 글을 고치면 채팅에 보내는 지시문이 바뀐다. 양식을 바꾸면 parse()도 함께 고칠 것 */
+/* 결과 연출: 이름, 갈래(win 뽑음 · slip 놓침 · miss 빈손 · act 집게를 쓰지 않음) */
+const FX={win:['성공','win'],double:['두개성공','win'],roll:['굴려넣기','win'],hang:['걸렸다성공','win'],up:['들다놓침','slip'],edge:['입구앞놓침','slip'],bounce:['칸막이튕김','slip'],graze:['스침','miss'],miss:['헛손질','miss'],stop:['기계멈춤','miss'],shake:['흔들기','act'],shakewin:['흔들어서성공','act'],break:['부수기','act'],breakwin:['부숴서꺼냄','act'],gift:['꺼내줌','act']};
 const SHAPES='사람, 사람긴머리, 곰, 토끼, 고양이, 강아지, 여우, 늑대, 호랑이, 사자, 햄스터, 펭귄, 새, 고래, 공룡, 용, 유령, 별, 하트, 딸기';
 const OOC=`[OOC: 잠시 롤플레잉 중단. 본편에 영향을 주지 않는 새로운 에피소드로, NPC와 PC가 함께 인형뽑기를 한다.
 NPC와 PC의 설정, 성격, 말투, 세계관, 페르소나, 로어북, 유저노트, 지금까지의 대화와 서사, 현재 관계성을 종합해 반영한다. 관계를 억지로 연인으로 만들거나 앞서 나가지 말고, 실제 서사에서 쌓인 만큼만 보여 준다.
@@ -248,7 +250,10 @@ NPC와 PC의 설정, 성격, 말투, 세계관, 페르소나, 로어북, 유저�
 
 ■ 출력
 - 코드블록 하나에 아래 양식만 쓴다. 한 항목은 한 줄, 칸은 |로 나눈다.
-- 장면은 4~7개. 지문과 말은 순서와 개수 모두 자유. 결과 줄 앞은 뽑기 전, 뒤는 뽑은 후다. 뽑지 않는 장면은 시도에 0을 쓰고 결과 줄을 뺀다.
+- 장면은 4~7개. 지문과 말은 순서와 개수 모두 자유. 결과 줄 앞은 뽑기 전, 뒤는 뽑은 후다.
+- 결과: ${Object.values(FX).map(f=>f[0]).join(', ')} 중 하나. 성격과 상황에 맞춰 다양하게 쓴다. 두개성공은 노린 인형 칸에 두 이름을 +로 잇는다.
+- 집게, 인형, 기계가 움직이는 모습은 결과 줄의 지문 칸에만 쓴다. 이때 화면이 움직인다.
+- 흔들기, 부수기, 꺼내줌처럼 뽑지 않는 행동은 시도에 0. 대화만 하는 장면은 시도에 0을 쓰고 결과 줄을 뺀다.
 - 대사는 각자의 말투로, 생각은 말하지 않은 속마음으로. 한 칸은 60자 이내.
 
 이름 | NPC 이름 | PC 이름
@@ -258,7 +263,7 @@ NPC와 PC의 설정, 성격, 말투, 세계관, 페르소나, 로어북, 유저�
 장면 | NPC 또는 PC | 몇 번째 시도(숫자) | 노린 인형
 지문 | 행동이나 상황
 말 | 말한 사람 | 대사 | 생각
-결과 | 성공, 놓침, 헛손질 중 하나
+결과 | 위 목록 중 하나 | 그 순간의 지문
 기록 | NPC 또는 PC | 총 시도(숫자) | 걸린 시간
 후일담 | 그 뒤 한 줄]`;
 const SAMPLE=`이름 | 하루 | 소이
@@ -273,7 +278,7 @@ const SAMPLE=`이름 | 하루 | 소이
 지문 | 자판기 불빛만 켜진 뽑기방. 난방은 꺼져 있다.
 말 | PC | 미안. 내가 졸아서 이렇게 됐네. | 화났나. 표정이 하나도 안 보여.
 말 | NPC | 됐어. 동전이나 넣어. | 안 깨운 건 나인데.
-결과 | 헛손질
+결과 | 입구앞놓침 | 집게가 고래를 물고 오다가 배출구 바로 앞에서 힘없이 벌어진다.
 말 | PC | 이거 고장 난 거 아니야? | 웃어 줬으면 좋겠다.
 장면 | NPC | 0 | 없음
 지문 | 하루가 말없이 목도리를 풀어 소이의 무릎에 던진다.
@@ -281,17 +286,17 @@ const SAMPLE=`이름 | 하루 | 소이
 말 | NPC | 안 추워. | 춥다. 엄청 춥다.
 장면 | NPC | 3 | 노란 코트 아이
 말 | NPC | 저 구석에 있는 거. 저거 뽑을 거야. | 그날 입었던 거랑 똑같다. 기억도 못 하겠지만.
-결과 | 놓침
+결과 | 칸막이튕김 | 인형이 칸막이 모서리에 부딪히더니 안쪽으로 도로 튕겨 나간다.
 말 | PC | 아깝다! 근데 왜 하필 저거야? | 나 저런 코트 있었는데.
 말 | NPC | 제일 가까워서. | 거짓말이 너무 허술했다.
-장면 | PC | 6 | 역무원 고래
+장면 | PC | 6 | 역무원 고래+새벽 별
 지문 | 유리창에 김이 서린다. 소이가 소매로 닦고 숨을 멈춘다.
-결과 | 성공
-말 | PC | 됐다! 얘가 첫차 데려다주는 거야. | 하루가 방금 웃었어. 봤어.
+결과 | 두개성공 | 집게가 고래를 들어 올리는데 새벽 별까지 끼어서 같이 딸려 온다.
+말 | PC | 됐다! 두 개나! 얘가 첫차 데려다주는 거야. | 하루가 방금 웃었어. 봤어.
 말 | NPC | 고래가 무슨 기차를 몰아. | 첫차가 조금 늦게 왔으면.
 장면 | NPC | 11 | 노란 코트 아이
 말 | NPC | 자는 거 아니지? 이것만 하고 가자. | 자도 돼. 이번엔 깨워 줄 테니까.
-결과 | 성공
+결과 | 굴려넣기 | 집게 끝이 인형을 툭 밀자, 데구루루 굴러 배출구로 떨어진다.
 지문 | 소이는 이미 늑대 같은 어깨에 기대 잠들어 있다.
 말 | NPC | …뽑았는데. 봐야지. | 그날부터 노란색만 보면 네 생각이 나.
 기록 | PC | 6 | 40분
@@ -313,6 +318,7 @@ let talk=null;const queue=[];
 // 아직 안 찍힌 글자도 투명하게 자리를 잡아 두어 줄이 밀리지 않는다
 function lineTo(n){const h=document.createElement('span');h.textContent=talk.c.slice(n).join('');$('line').replaceChildren(talk.c.slice(0,n).join(''),h)}
 function speak(w,text,th=''){talk={w,c:[...text],th,t:0,n:-1,end:[...text].length*.034+1.5+([...text].length+th.length)*.05};
+  if(!w&&play&&!play.fin&&play.cur?.res!=='act'&&THING.test(text)&&!NOT.test(text)){if(SMASH.test(text)){jolt(1);smash()}else if(HIT.test(text)){jolt(.9);setTimeout(()=>jolt(.6),350)}}
   $('talk').classList.toggle('nar',!w);if(w){$('fbig').src=im(w);$('tname').textContent=nm(w)}$('cloud').classList.remove('show');lineTo(0);
   const b=$('talk');b.style.marginTop='';const base=parseFloat(getComputedStyle(b).minHeight)||88;b.style.marginTop=-34-Math.max(0,Math.round(b.offsetHeight-base))+'px'} // 늘어난 만큼 위로 겹쳐서 기계 화면 크기는 그대로
 function talkStep(dt){
@@ -490,14 +496,14 @@ $('reply').oninput=()=>{const no=take($('reply').value);$('oerr').hidden=!no||no
 $('ox').onclick=()=>$('ooc').close();
 
 /* 직접 입력: 칸을 채우면 AI 답과 같은 양식의 글로 바꿔서 take()에 넘긴다 */
-const FITS=['없음','왕관','안경','모자','리본','목도리','꽃','망토','뿔','날개','안대'],RES=[['','뽑지 않는 장면'],['win','성공'],['slip','놓침'],['miss','헛손질']];
+const FITS=['없음','왕관','안경','모자','리본','목도리','꽃','망토','뿔','날개','안대'],RES=[['','뽑지 않는 장면'],...Object.entries(FX).map(([k,v])=>[k,v[0]])];
 const PRE=['#F6C6A8','#FFF8EE','#FF9DB4','#4B2C3A'],PREP=['#8A5A44','#5B8FD0','#FFB3C5','#FFE6D8'];
-const newDoll=()=>({shape:'토끼',cols:[...PRE],fit:'없음',name:'',why:''}),newScene=()=>({w:'pc',n:1,doll:'',res:'win',talk:[['pc','','']],after:[['npc','','']]});
+const newDoll=()=>({shape:'토끼',cols:[...PRE],fit:'없음',name:'',why:''}),newScene=()=>({w:'pc',n:1,doll:'',doll2:'',fx:'win',during:'',talk:[['pc','','']],after:[['npc','','']]});
 let mk=null;
 function toText(o){const c=v=>String(v??'').replace(/[|\n]/g,' ').trim(),W=w=>w==='npc'?'NPC':w==='pc'?'PC':w,say=a=>a.filter(l=>c(l[1])).map(l=>l[0]?`말 | ${W(l[0])} | ${c(l[1])} | ${c(l[2])}`:`지문 | ${c(l[1])}`);
   return[`이름 | ${c(o.names.npc)||'NPC'} | ${c(o.names.pc)||'PC'}`,`사건 | ${c(o.title)||'인형뽑기'} | ${c(o.intro)}`,`가격 | ${+o.fee||1000} | ${c(o.unit)||'원'}`,
     ...o.dolls.map((d,i)=>`인형 | ${d.shape} | ${d.cols.join('/')} | ${d.fit||'없음'} | ${c(d.name)||d.shape+' 인형 '+(i+1)} | ${c(d.why)}`),
-    ...o.scenes.flatMap(s=>[`장면 | ${W(s.w)} | ${s.res?Math.max(1,+s.n||1):0} | ${c(s.doll)||'없음'}`,...say(s.talk),...(s.res?['결과 | '+RES.find(q=>q[0]===s.res)[1],...say(s.after)]:[])]),
+    ...o.scenes.flatMap(s=>[`장면 | ${W(s.w)} | ${s.fx?FX[s.fx][1]==='act'?+s.n||0:Math.max(1,+s.n||1):0} | ${c(s.doll)||'없음'}${s.fx==='double'&&s.doll2?'+'+c(s.doll2):''}`,...say(s.talk),...(s.fx?[`결과 | ${FX[s.fx][0]} | ${c(s.during)}`,...say(s.after)]:[])]),
     ...['npc','pc'].filter(w=>o.rec[w]?.time||o.rec[w]?.n).map(w=>`기록 | ${W(w)} | ${o.rec[w].n||0} | ${c(o.rec[w].time)}`),...(c(o.after)?['후일담 | '+c(o.after)]:[])].join('\n')}
 const opt=(a,v)=>a.map(q=>{const[x,y]=Array.isArray(q)?q:[q,q];return`<option value="${esc(x)}"${x===v?' selected':''}>${esc(y)}</option>`}).join('');
 function pic(d){const m=makeDoll({...d,fit:d.fit==='없음'?'':d.fit});thumbs([m]);m.geo.dispose();size();return m.thumb}
@@ -508,21 +514,21 @@ function mkDraw(){ // data-p는 mk 안의 경로. 입력하면 그 자리에 바
   $('mkf').innerHTML=`<div class="box"><div class="two">${inp('names.npc',f.names.npc,'NPC 이름')}${inp('names.pc',f.names.pc,'PC 이름')}</div>${inp('title',f.title,'사건 제목')}${inp('intro',f.intro,'어쩌다 하게 됐는지')}<div class="two"><input type="text" inputmode="decimal" data-p="fee" value="${f.fee||1000}" aria-label="1판 가격">${inp('unit',f.unit,'화폐')}</div></div>
   <h3>인형</h3>${f.dolls.map((d,i)=>{const p=/사람/.test(d.shape);return`<div class="box dl"><img src="${d.pic||(d.pic=pic(d))}" alt="" data-img="${i}"><div>${inp(`dolls.${i}.name`,d.name,'인형 이름')}<div class="two"><select data-p="dolls.${i}.shape" data-r aria-label="모양">${opt(SHAPES.split(', '),d.shape)}</select><select data-p="dolls.${i}.fit" data-r aria-label="소품">${opt(FITS,d.fit||'없음')}</select></div>
     <div class="cs">${(p?['머리','눈','옷','피부']:['몸','배','장식','눈']).map((n,j)=>`<label>${n}<input type="color" data-p="dolls.${i}.cols.${j}" value="${d.cols[j]}"></label>`).join('')}</div>${f.dolls.length>1?`<button class="x" data-del="dolls.${i}">인형 빼기</button>`:''}</div></div>`}).join('')}${f.dolls.length<8?'<button class="ad" data-add="dolls">인형 추가</button>':''}
-  <h3 style="margin-top:18px">장면</h3>${f.scenes.map((s,i)=>`<div class="box"><div class="two"><select data-p="scenes.${i}.w" aria-label="뽑는 사람">${opt(who().slice(0,2),s.w)}</select><select data-p="scenes.${i}.res" data-r aria-label="결과">${opt(RES,s.res)}</select></div>
-    ${s.res?`<div class="two"><select data-p="scenes.${i}.doll" aria-label="노린 인형">${opt(f.dolls.map((d,j)=>d.name||d.shape+' 인형 '+(j+1)),s.doll)}</select><label style="display:flex;align-items:center;gap:6px"><input type="text" inputmode="numeric" data-p="scenes.${i}.n" value="${s.n||1}"><span style="flex:none">번째</span></label></div><small>뽑기 전</small>`:''}${lines(s.talk,`scenes.${i}.talk`)}${s.res?`<small>뽑은 뒤</small>${lines(s.after,`scenes.${i}.after`)}`:''}
+  <h3 style="margin-top:18px">장면</h3>${f.scenes.map((s,i)=>`<div class="box"><div class="two"><select data-p="scenes.${i}.w" aria-label="뽑는 사람">${opt(who().slice(0,2),s.w)}</select><select data-p="scenes.${i}.fx" data-r aria-label="결과">${opt(RES,s.fx||'')}</select></div>
+    ${s.fx?`<div class="two"><select data-p="scenes.${i}.doll" aria-label="노린 인형">${opt(f.dolls.map((d,j)=>d.name||d.shape+' 인형 '+(j+1)),s.doll)}</select><label style="display:flex;align-items:center;gap:6px"><input type="text" inputmode="numeric" data-p="scenes.${i}.n" value="${s.n||1}"><span style="flex:none">번째</span></label></div>${s.fx==='double'?`<label>같이 나오는 인형<select data-p="scenes.${i}.doll2">${opt(f.dolls.map((d,j)=>d.name||d.shape+' 인형 '+(j+1)),s.doll2)}</select></label>`:''}<small>뽑기 전</small>`:''}${lines(s.talk,`scenes.${i}.talk`)}${s.fx?`${inp(`scenes.${i}.during`,s.during,'집게나 기계가 움직일 때 지문')}<small>뽑은 뒤</small>${lines(s.after,`scenes.${i}.after`)}`:''}
     ${f.scenes.length>1?`<button class="x" data-del="scenes.${i}">장면 빼기</button>`:''}</div>`).join('')}<button class="ad" data-add="scenes">장면 추가</button>
   <h3 style="margin-top:18px">마무리</h3><div class="box"><div class="two">${inp('rec.npc.time',f.rec.npc.time,'NPC 걸린 시간')}${inp('rec.pc.time',f.rec.pc.time,'PC 걸린 시간')}</div>${inp('after',f.after,'후일담 한 줄')}</div>`}
 const at=p=>{const k=p.split('.'),l=k.pop();return[k.reduce((o,q)=>o[q],mk),l]};
-const mkSave=()=>{for(const s of mk.scenes)if(s.res&&!mk.dolls.some((d,j)=>(d.name||d.shape+' 인형 '+(j+1))===s.doll))s.doll=mk.dolls[0].name||mk.dolls[0].shape+' 인형 1';cfg.draft=toText(mk);save()};
+const mkSave=()=>{for(const s of mk.scenes){const ns=mk.dolls.map((d,j)=>d.name||d.shape+' 인형 '+(j+1));if(s.fx&&!ns.includes(s.doll))s.doll=ns[0];if(s.fx==='double'&&!ns.includes(s.doll2))s.doll2=ns.find(n=>n!==s.doll)||ns[0]}cfg.draft=toText(mk);save()};
 function mkOpen(raw){mk=parse(raw||'');if(!mk.dolls.length)mk.dolls=[newDoll()];if(!mk.scenes.length)mk.scenes=[newScene()];
   for(const w of['npc','pc']){mk.names[w]=mk.names[w]===w.toUpperCase()?'':mk.names[w]||'';mk.rec[w]=mk.rec[w]||{n:0,time:''}}
   for(const d of mk.dolls){const k=SHAPES.split(', ');if(!k.includes(d.shape))d.shape=/긴/.test(d.shape)?'사람긴머리':k.find(q=>d.shape.includes(q))||'곰';d.fit=FITS.find(q=>d.fit.startsWith(q))||'없음';d.cols=(/사람/.test(d.shape)?PREP:PRE).map((v,i)=>d.cols[i]||v)}
-  for(const s of mk.scenes){const m=s.res&&mk.dolls.find(d=>key(d.name)===key(s.doll));if(m)s.doll=m.name}
+  for(const s of mk.scenes){for(const k of['doll','doll2']){const m=s.fx&&s[k]&&mk.dolls.find(d=>key(d.name)===key(s[k]));if(m)s[k]=m.name}}
   mkSave();mkDraw()}
 $('mkf').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const[o,l]=at(p),old=o[l];o[l]=e.target.value;
   const m=p.match(/^dolls\.(\d+)\.(\w+)/);
   if(m){const d=mk.dolls[m[1]],nmOf=v=>v||d.shape+' 인형 '+(+m[1]+1);
-    if(m[2]==='name'){for(const s of mk.scenes)if(s.doll===nmOf(old))s.doll=nmOf(d.name)}
+    if(m[2]==='name'){for(const s of mk.scenes)for(const k of['doll','doll2'])if(s[k]===nmOf(old))s[k]=nmOf(d.name)}
     else{if(m[2]==='shape'&&/사람/.test(old)!==/사람/.test(d.shape))d.cols=[...(/사람/.test(d.shape)?PREP:PRE)];d.pic=pic(d);const g=$('mkf').querySelector(`[data-img="${m[1]}"]`);if(g)g.src=d.pic}}
   mkSave();if('r'in e.target.dataset)mkDraw()});
 $('mkf').addEventListener('change',e=>{if(/^(dolls\.\d+\.name|names\.)/.test(e.target.dataset.p||''))setTimeout(()=>{if(!$('mkf').contains(document.activeElement)||document.activeElement===e.target)mkDraw()},0)});
@@ -535,6 +541,20 @@ $('mkgo').onclick=()=>{const t=toText(mk);if(take(t)==='ok')$('mk').close()};
 
 /* 캐릭터의 답 읽기. 줄마다 '종류 | 칸 | 칸' 꼴이고, 줄바꿈이 사라져도 읽는다 */
 let script=null,mine=[];
+/* 결과 낱말과 지문을 보고 연출을 고른다. '성공', '놓침'처럼 뭉뚱그린 답은 지문에서 단서를 찾는다 */
+const WORD=[[/두개|2개|동시/,'double'],[/부숴서|부수고|깨고|깨서/,'breakwin'],[/흔들어/,'shakewin'],[/부수|파손|박살|깨/,'break'],[/흔들/,'shake'],[/굴려|굴러|밀어/,'roll'],[/걸렸|걸려/,'hang'],[/꺼내/,'gift'],[/입구|출구|코앞/,'edge'],[/칸막이|튕/,'bounce'],[/멈|고장|정전/,'stop'],[/스침|스쳐|스치/,'graze'],[/들다|들고/,'up'],[/놓/,'slip'],[/헛|실패/,'miss'],[/성공/,'win']];
+const MOVE=/집게|크레인|갈고리|배출구|떨어|굴러|튕|끌려|들어 ?올/,HIT=/(걷어차|발로 차|흔들|내리치|내려치|후려|두들|쾅)/,SMASH=/(부수|부서|부숴|깨뜨|깨진|깨져|깨트|박살|산산|금이 가)/,THING=/(기계|유리|크레인|오락기|뽑기통)/,NOT=/(듯|뻔|려다|려던|않|못하)/;
+function settle(c,dolls){
+  const w=c.word.replace(/\s/g,'');if(!w)return;let f=(WORD.find(([q])=>q.test(w))||[,'miss'])[1];
+  if(!c.during){const a=c.talk.at(-1),b=c.after[0]; // 옛 양식: 결과 줄 바로 앞뒤의 집게 지문을 움직임과 맞춘다
+    if(a&&!a[0]&&MOVE.test(a[1]))c.during=c.talk.pop()[1];else if(b&&!b[0]&&/집게|크레인/.test(b[1]))c.during=c.after.shift()[1]}
+  const t=c.during,has=d=>t.includes(d.name)||t.replace(/\s/g,'').includes(key(d.name));
+  if(f==='win'){const d=dolls.find(d=>key(d.name)!==key(c.doll)&&has(d));
+    if(d&&/함께|같이|동시|까지|덤|나란히|두 개|둘 다/.test(t)){f='double';c.doll2=d.name}
+    else if(/흔들|걷어차|발로 차|내리치/.test(t))f='shakewin';else if(SMASH.test(t)&&!NOT.test(t))f='breakwin';else if(/굴려|굴러|툭 쳐|밀어/.test(t))f='roll';else if(/걸리|걸쳐|걸렸|아슬아슬/.test(t))f='hang'}
+  else if(f==='slip')f=/칸막이|모서리|튕/.test(t)?'bounce':/출구|입구|직전|코앞/.test(t)?'edge':'up';
+  else if(f==='miss')f=/멈추|멈춘|멈췄|고장|정전/.test(t)?'stop':/스치|스쳐|건드|밀려/.test(t)?'graze':'miss';
+  c.fx=f;c.res=FX[f][1];if(c.res!=='act'&&!c.n)c.n=1}
 const FIT=/^(왕관|안경|모자|리본|목도리|꽃|망토|뿔|날개|안대|없음)/;
 function parse(raw){
   let t=raw.replace(/｜/g,'|').replace(/```\w*/g,'\n').replace(/\*\*/g,'');
@@ -552,13 +572,13 @@ function parse(raw){
     else if(k==='가격'){o.fee=num(a[1]);o.unit=(a[2]||'원').slice(0,10)}
     else if(k==='인형'&&a.length>=4){const f=FIT.test(a[3])&&a[4];o.dolls.push({shape:a[1],cols:a[2].match(/#[0-9a-f]{6}\b/gi)||[],fit:f?a[3]:'',name:(f?a[4]:a[3]).slice(0,30),why:(f?a[5]:a[4])||''})}
     else if(k==='기록')o.rec[W(a[1])]={n:Math.round(num(a[2])),time:a[3]||''};
-    else if(k==='장면'){cur={w:W(a[1]),n:Math.round(num(a[2])),doll:a[3]||'',res:res(a[4]),talk:[],after:[]};if(cur.w!=='pc')cur.w='npc';post=false;o.scenes.push(cur)}
+    else if(k==='장면'){const[d1,d2='']=(a[3]||'').split(/\s*[+＋&]\s*/);cur={w:W(a[1]),n:Math.round(num(a[2])),doll:d1,doll2:d2,res:'',word:res(a[4])?a[4]:'',during:'',talk:[],after:[]};if(cur.w!=='pc')cur.w='npc';post=false;o.scenes.push(cur)}
     else if(k==='지문')put(['',a.slice(1).join(' '),'']);
     else if(k==='말'&&a[2])put([W(a[1]),txt(a[2]),txt(a[3])]);
-    else if(k==='결과'&&cur){cur.res=res(a[1]);post=true}
+    else if(k==='결과'&&cur){cur.word=a[1];cur.during=a.slice(2).join(' ').trim();post=true}
     else if(k==='후일담')o.after=a.slice(1).join(' ');
   }
-  for(const c of o.scenes)if(c.res&&!c.n)c.n=1;
+  for(const c of o.scenes)settle(c,o.dolls);
   o.dolls=o.dolls.slice(0,10);return o}
 
 /* ───────── 2. 렌더러 · 조명 ───────── */
@@ -633,6 +653,15 @@ const hang=[];{ // 천장 장식
  for(const[x,l,g,c]of[[-2.45,1.0,st,'#ffe08a'],[-1.5,1.5,st,'#ffc0d0'],[1.6,1.35,st,'#bdebdb'],[2.45,.95,eg(mo),'#ffe08a']]){
   const p=new T.Group();p.position.set(x,H,-1.85);scene.add(p);add(new T.CylinderGeometry(.012,.012,l,6),soft('#fff'),0,-l/2,0,p,false);add(g,gloss(c),0,-l-.2,-.03,p);hang.push(p)}
 }
+
+const crack=(()=>{const tx=canvasTex(1024,1024,(g,w,h)=>{g.lineCap='round';
+  for(const[x,y,n,q]of[[600,430,17,430],[330,640,11,260]]){for(let i=0;i<n;i++){let a=i/n*6.283+rnd(-.15,.15),px=x,py=y,l=q*rnd(.45,1);g.beginPath();g.moveTo(px,py);for(let d=0;d<l;d+=34){a+=rnd(-.22,.22);px+=Math.cos(a)*34;py+=Math.sin(a)*34;g.lineTo(px,py)}g.strokeStyle='#ffffffee';g.lineWidth=rnd(2.5,6);g.stroke();g.strokeStyle='#6f9bb2bb';g.lineWidth=1.5;g.stroke()}
+    for(const k of[.16,.3,.5]){g.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,d=q*k*rnd(.8,1.15);g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.strokeStyle='#ffffffb8';g.lineWidth=2.5;g.stroke()}
+    g.fillStyle='#ffffff70';g.beginPath();for(let i=0;i<9;i++){const a=i/9*6.283,d=q*rnd(.06,.13);g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.fill()}});
+  const m=new T.Mesh(new T.PlaneGeometry(W*2,H),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.position.set(0,H/2,D);m.renderOrder=6;m.visible=false;scene.add(m);return m})();
+const shards=[];
+function smash(){if(crack.visible)return;crack.visible=true;const g=new T.CircleGeometry(.13,3),m=new T.MeshBasicMaterial({color:'#f4fcff',transparent:true,opacity:.85,side:T.DoubleSide});
+  for(let i=0;i<20;i++){const e=new T.Mesh(g,m);e.scale.setScalar(rnd(.4,1.4));e.position.set(rnd(-.7,1.6),H*rnd(.45,.68),D+.1);scene.add(e);shards.push({e,v:V(rnd(-2,2),rnd(0,3),rnd(.5,2.6)),t:0})}}
 
 /* ───────── 4. 인형 ───────── */
 const fuzz=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#888';g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const v=90+R()*130|0;g.strokeStyle=`rgb(${v},${v},${v})`;const x=R()*w,y=R()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-3,3),y+rnd(-3,3));g.stroke()}});
@@ -721,8 +750,18 @@ function spawn(x,y,z,s=pick(mine.length?mine:SKIN)){const r=rnd(.52,.58),m=new T
   const t={s,r,m,p:m.position,v:V(),o:V()};t.p.set(x,y,z);toys.push(t);return t}
 const inChute=p=>p.x<CX&&p.z>CZ;
 const d3=V(),ax=V(),dq=new T.Quaternion();
+/* 정해진 길로 움직이는 인형(t.kin). 끝나면 true */
+const arc=(t,to,dur,h,spin,then)=>{const a=t.p.clone();let u=0;t.held=true;t.kin=dt=>{u=Math.min(1,u+dt/dur);const e=u*u*(3-2*u);t.p.lerpVectors(a,to,e);t.p.y+=Math.sin(u*Math.PI)*h;t.m.rotateX(-spin*dt);if(u<1)return false;then?.(t);return true}};
+const intoChute=t=>{t.prize=true;t.v.set(0,-1,0)};
+const chuteTop=()=>V(CHUTE[0],CH+.75,CHUTE[1]);
+/* 기계가 흔들림: 화면, 집게, 인형이 함께 들썩인다 */
+let quake=0,dark=0;
+function jolt(k){quake=Math.max(quake,k);vx+=rnd(-1,1)*k*3;vz+=rnd(-1,1)*k*2;for(const t of toys)if(!t.held&&!t.prize){t.v.x+=rnd(-1,1)*k*1.7;t.v.z+=rnd(-1,1)*k*1.3;t.v.y+=R()*k*2.6}}
 function phys(dt){
-  for(const t of toys){t.o.copy(t.p);if(t.held)continue;t.v.y-=G*dt;t.p.addScaledVector(t.v,dt);t.hit=false;
+  for(const t of toys){t.o.copy(t.p);if(t.held)continue;
+    if(t.fly){t.air=(t.air||0)+dt; // 칸막이 위로 떨어진 인형: 모서리에 맞고 안쪽으로 튄다
+      if(t.fly===2&&(t.p.y<CH+t.r*.85||t.air>1.2)){t.fly=1;t.air=0;t.v.set(t.away[0]*2.9,3.5,t.away[1]*2.9);quake=Math.max(quake,.3);result='slip'}
+      else if(t.fly===1&&t.air>.5)t.fly=0}t.v.y-=G*dt;t.p.addScaledVector(t.v,dt);t.hit=false;
     if(ready&&!play&&!t.prize&&inChute(t.p)&&t.p.y>CH-.1)t.prize=true}
   for(let k=0;k<4;k++){
     for(let i=0;i<toys.length;i++){const a=toys[i];
@@ -734,7 +773,7 @@ function phys(dt){
       if(a.prize){p.x=clamp(p.x,-W+r,CX-r*.9);p.z=clamp(p.z,CZ+r*.9,D-r);continue}
       p.x=clamp(p.x,-W+r,W-r);p.z=clamp(p.z,-D+r,D-r);
       if(p.y<r){p.y=r;a.hit=true}
-      if((!ready||play||p.y<CH+r*.4)&&p.x<CX+r&&p.z>CZ-r){const u=CX+r-p.x,w=p.z-CZ+r;if(u<w)p.x+=u;else p.z-=w}
+      if(!a.fly&&(!ready||play||p.y<CH+r*.4)&&p.x<CX+r&&p.z>CZ-r){const u=CX+r-p.x,w=p.z-CZ+r;if(u<w)p.x+=u;else p.z-=w}
     }}
   for(let i=toys.length-1;i>=0;i--){const t=toys[i];if(t.held)continue;
     t.v.subVectors(t.p,t.o).divideScalar(dt);if(t.v.length()>9)t.v.setLength(9);
@@ -747,9 +786,10 @@ const spot=()=>{let x,z;do{x=rnd(-2.4,2.4);z=rnd(-1.6,1.6)}while(x<CX+.5&&z>CZ-.
 function fill(){ // 통을 비우고 새로 채운다. OOC 답이 있으면 그 인형만 넣는다
   for(const t of toys)scene.remove(t.m);toys.length=0;ready=false;held=null;
   const pool=[...(mine.length?mine:SKIN)].sort(()=>R()-.5);
-  const goal=(!play||!script)?[]:script.scenes.filter(c=>c.res).map(c=>skinOf(c.doll)); // 노릴 인형은 맨 위에 쌓는다
+  const goal=(!play||!script)?[]:script.scenes.filter(c=>c.res).flatMap(c=>c.fx==='double'?[skinOf(c.doll),skinOf(c.doll2||'')]:[skinOf(c.doll)]); // 노릴 인형은 맨 위에 쌓는다
   for(let i=0;i<44;i++){const[x,z]=spot();spawn(x,.6+i*.17,z,goal[43-i]||pool[i%pool.length])}
-  const o=toys.map(t=>t.m.quaternion.clone());for(let i=0;i<420;i++)phys(1/60);toys.forEach((t,i)=>{t.m.quaternion.copy(o[i]);t.v.set(0,0,0)});ready=true}
+  const o=toys.map(t=>t.m.quaternion.clone());for(let i=0;i<420;i++)phys(1/60);toys.forEach((t,i)=>{t.m.quaternion.copy(o[i]);t.v.set(0,0,0)});ready=true;crack.visible=false;quake=dark=0;
+  if(play&&script)for(const c of script.scenes)if(c.fx==='double')pair(c)} // 같이 나올 두 인형은 옆에 붙여 둔다
 
 /* ───────── 6. 집게 ───────── */
 const TOP=H-.42,L0=1.05;
@@ -786,32 +826,46 @@ function ui(){const me=who==='pc'&&st==='aim'&&!play;$('drop').disabled=!me;$('p
   $('cam').hidden=$('bill').hidden=$('shot').hidden=home;$('gear').hidden=!home;if(home)$('cloud').classList.remove('show');
   $('hint').textContent=who==='pc'?(me?'스틱으로 이동':'두근두근…'):nm('npc')+' 차례'}
 let demo=false; // 예시를 본 뒤에는 내 답(있으면)으로 되돌린다
-function goHome(){if(demo){demo=false;load(parse(cfg.reply||''));fill()}play=null;home=true;queue.length=0;talk=null;if(held)release();gripTo=0;result='';slip=null;who='pc';set('aim');view=0;stage(script?'ready':'copy');ui()}
+function goHome(){dark=0;for(const t of toys)if(t.kin){t.kin=null;t.held=false}if(demo){demo=false;load(parse(cfg.reply||''));fill()}play=null;home=true;queue.length=0;talk=null;if(held)release();gripTo=0;result='';slip=null;who='pc';set('aim');view=0;stage(script?'ready':'copy');ui()}
 const near=()=>{let b=null,s=1e9;for(const t of toys){if(t.prize)continue;const d=Math.hypot(t.p.x-car.position.x,t.p.z-car.position.z),q=d-t.p.y*.45;if(d<.72&&q<s){s=q;b=t}}return b};
-function drop(){if(st!=='aim')return;const t=play?play.tgt:near(),c=inChute(car.position);stop=TOP-(c?3.3:t?t.p.y+.86:1.3);result='';held=null;slip=null;if(play?.cur.res==='miss')stop-=.2;set('down');gripTo=0;if(!play){tries[who]++;if(who==='pc')say('drop')}ui()}
-function release(){if(!held)return;held.held=false;held.v.set(cvx*.5,0,cvz*.5);held=null}
-function won(t){result='win';bag[who].push(t.s);$('wimg').src=t.s.thumb;$('wtxt').textContent=t.s.name;$('win').classList.add('show');setTimeout(()=>$('win').classList.remove('show'),2300);
+function drop(){if(st!=='aim')return;const t=play?play.tgt:near(),c=inChute(car.position);stop=TOP-(c?3.3:t?t.p.y+(play?.cur.fx==='roll'?.7:.86):1.3);result='';held=null;slip=null;if(play?.cur.fx==='miss')stop-=.2;set('down');gripTo=0;if(!play){tries[who]++;if(who==='pc')say('drop')}ui()}
+let held2=null;
+function release(){if(held2){held2.held=false;held2.v.set(cvx*.4,0,cvz*.4);held2=null}if(!held)return;held.held=false;held.v.set(cvx*.5,0,cvz*.5);held=null}
+const edge=()=>Math.max(car.position.x-CX,CZ-car.position.z); // 배출구 칸막이까지 남은 거리
+const pops=[];let popping=false;
+function pop(){const k=pops.shift();if(!k){popping=false;return}popping=true;$('wimg').src=k.thumb;$('wtxt').textContent=k.name;$('win').classList.add('show');
+  setTimeout(()=>{$('win').classList.remove('show');setTimeout(pop,260)},pops.length||play?.cur?.fx==='double'?1500:2200)}
+function won(t){result='win';bag[who].push(t.s);pops.push(t.s);if(!popping)pop();
   if(play)react();else say(who==='pc'?'win':'npcwin',{item:t.s.name});ui();}
 /* OOC 재생 */
 const key=v=>v.replace(/\s|인형|["'“”]/g,'');
 const clear=t=>!t.prize&&Math.abs(t.p.x)<2.4&&Math.abs(t.p.z)<1.8&&!toys.some(o=>o!==t&&!o.prize&&o.p.y>t.p.y+.25&&Math.hypot(o.p.x-t.p.x,o.p.z-t.p.z)<.8);
 const skinOf=v=>{const k=key(v),a=mine.length?mine:SKIN;return a.find(m=>key(m.name)===k)||a.find(m=>k&&(key(m.name).includes(k)||k.includes(key(m.name))))||pick(a)};
+const wear2=(t,k)=>{t.s=k;t.m.geometry=k.geo};
+function pair(c){ // 노린 인형과 가장 가까운 곳에 두 번째 인형이 오게 한다
+  const a=skinOf(c.doll);let b=c.doll2?skinOf(c.doll2):a;const live=toys.filter(t=>!t.prize&&!t.held),as=live.filter(t=>t.s===a&&clear(t));let best=null;
+  for(const t of as)for(const q of live)if(q!==t&&q.s===b){const d=t.p.distanceTo(q.p);if(!best||d<best[2])best=[t,q,d]}
+  if(best&&best[2]<1.45)return best;
+  const t=as.sort((x,y)=>y.p.y-x.p.y)[0]||live[0];if(!t)return null;const q=live.filter(x=>x!==t).sort((x,y)=>x.p.distanceTo(t.p)-y.p.distanceTo(t.p))[0];if(!q)return[t,null,0];
+  const e=best?.[1]||live.find(x=>x!==t&&x!==q&&x.s===b);if(e)wear2(e,q.s);wear2(q,b);return[t,q,0]}
 function react(){if(play.done)return;play.done=true;queue.push(...play.cur.after)}
 function scene1(i){
   play.i=i;play.turbo=false;const c=play.cur=script.scenes[i];
   if(!c){play.fin=true;play.done=true;if(script.after)queue.push(['',script.after,'']);for(const w of['pc','npc'])tries[w]=script.tot[w];$('cap').textContent=script.title||'인형뽑기 끝!';set('aim');ui();return}
-  who=c.w;play.done=!c.res;play.count=0;play.from=tries[who];still=0;
+  who=c.w;result='';play.got=false;play.done=!c.res;play.count=0;play.from=tries[who];still=0;
   if(!c.res){play.tgt=null;$('cap').textContent=script.title||'';set('aim');ui();queue.push(...c.talk);return} // 뽑지 않는 장면
-  const s=skinOf(c.doll);
+  if(c.fx==='shake'||c.fx==='break'){play.tgt=null;$('cap').textContent=script.title||nm(who);set('aim');ui();queue.push(...c.talk);return}
+  const s=skinOf(c.doll);play.tgt2=null;
   let t=toys.filter(q=>q.s===s&&clear(q)).sort((a,b)=>b.p.y-a.p.y)[0];
   // 다 파묻혔으면 가장 덜 묻힌 것을 끌어올린다. 다 떨어졌으면 남은 인형 하나를 그 인형으로 바꾼다. 새 인형은 만들지 않는다
   if(!t)t=toys.filter(q=>q.s===s&&!q.prize&&Math.abs(q.p.x)<2.4).sort((a,b)=>b.p.y-a.p.y)[0];
   if(!t){t=toys.filter(clear)[0]||toys[0];if(!t){play.done=true;c.res='';queue.push(...c.talk,...c.after);return}t.s=s;t.m.geometry=s.geo}
+  if(c.fx==='double'){const q=pair(c);if(q){t=q[0];play.tgt2=q[1]}}
   play.tgt=t;play.off=R()<.5?-.55:.55;
-  $('cap').textContent=`${nm(who)} ${c.n}번째 도전 · ${s.name}`;set('aim');ui();queue.push(...c.talk)}
+  $('cap').textContent=(c.n?`${nm(who)} ${c.n}번째 도전 · `:'')+s.name+(play.tgt2?' + '+play.tgt2.s.name:'');set('aim');ui();queue.push(...c.talk)}
 function start(){ // 정산을 0으로 돌리고 첫 장면부터
   zero();for(const w of['pc','npc'])if(script.rec[w]?.time)spent[w]=script.rec[w].time;
-  queue.length=0;talk=null;$('cloud').classList.remove('show');play={speed:play?.speed||1};$('fast').textContent=play.speed===1?'2배속':'보통 속도';home=false;fill();len=L0;gripTo=0;result='';slip=null;if(script.intro)queue.push(['',script.intro,'']);scene1(0)}
+  queue.length=0;talk=null;$('cloud').classList.remove('show');held2=null;pops.length=0;play={speed:play?.speed||1};$('fast').textContent=play.speed===1?'2배속':'보통 속도';home=false;fill();len=L0;gripTo=0;result='';slip=null;if(script.intro)queue.push(['',script.intro,'']);scene1(0)}
 function manual(){play=null;home=false;queue.length=0;if(held)release();fill();len=L0;gripTo=0;result='';slip=null;zero();who='pc';set('aim');said=true;say('turn');ui()}
 function load(o){ // 읽은 답을 기계에 적용
   for(const m of mine)m.geo.dispose();mine=o.dolls.map(makeDoll);thumbs(mine);size();
@@ -840,9 +894,23 @@ function step(dt){
   else if(st==='aim'&&play){
     if(play.fin){cvx*=.9;cvz*=.9;if(quiet()&&tm>1){play=null;fin=true;st='rest';openBag()}}
     else if(!play.cur.res){const c=play.cur;if(c.n>tries[who]&&tm>.5){tries[who]=c.n;ui()}cvx*=.9;cvz*=.9;if(tm>1.2&&quiet())scene1(play.i+1)}
-    else{const c=play.cur,p=play.tgt.p; // 앞선 시도들은 횟수와 돈만 빠르게 오른다
+    else{const c=play.cur,p=play.tgt?.p,last=!queue.length; // 앞선 시도들은 횟수와 돈만 빠르게 오른다
       play.count=Math.min(1,play.count+dt/.9);const n=Math.max(tries[who],Math.round(play.from+(Math.max(c.n,play.from)-play.from)*play.count));if(n!==tries[who]){tries[who]=n;ui()}
-      if(tm>1&&goto([clamp(p.x+(c.res==='miss'?play.off:0),-2.15,2.15),clamp(p.z,-1.62,1.62)],1.7,dt)&&(still+=dt)>.5&&quiet())drop()}
+      const during=()=>{if(c.during)queue.push(['',c.during,''])}; // 집게 지문은 집게가 움직이기 시작할 때 띄운다
+      if(c.res==='act'){cvx*=.9;cvz*=.9;if(tm>.8&&last&&quiet()){set('act');play.beat=0;during()}}
+      else if(tm>.6&&last){ // 마지막 말이 나올 때 조준을 시작한다
+        let x=p.x,z=p.z;const f=c.fx;if(f==='miss')x+=play.off;if(f==='graze')x+=play.off*.85;
+        if(f==='roll'){const dx=p.x-CHUTE[0],dz=p.z-CHUTE[1],l=Math.hypot(dx,dz)||1;x+=dx/l*.5;z+=dz/l*.5}
+        if(goto([clamp(x,-2.15,2.15),clamp(z,-1.62,1.62)],1.7,dt)&&(still+=dt)>.35&&quiet()){drop();during()}}}
+  }else if(st==='act'){ // 집게를 쓰지 않는 연출: 흔들기, 부수기, 꺼내 주기
+    cvx*=.9;cvz*=.9;const f=play.cur.fx,brk=f==='break'||f==='breakwin',hit=[.35,.85,1.4,1.95];
+    if(f!=='gift'&&play.beat<4&&tm>hit[play.beat]){play.beat++;jolt(brk&&play.beat===4?1.5:.6+play.beat*.12);if(brk&&play.beat===4)smash()}
+    const t=play.tgt;
+    if(t&&!play.done&&!t.kin&&result!=='win'&&tm>(f==='gift'?.5:2.4)&&!play.got){play.got=true;
+      if(f==='shakewin')arc(t,chuteTop(),.95,1.3,7,intoChute);
+      else arc(t,V(0,H*.5,D+1.7),1.5,.5,2.5,q=>{scene.remove(q.m);toys.splice(toys.indexOf(q),1);won(q)})} // 유리 밖으로 꺼낸다
+    if(!t&&tm>2.7)react();
+    if(play.done&&tm>2.7){play.got=false;set('back')}
   }else if(st==='aim'){
     if(who==='pc'){
       let x=clamp(inp.x+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),-1,1),z=clamp(inp.z+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0),-1,1);
@@ -851,14 +919,25 @@ function step(dt){
       if(x||z){still=0;said=false}else if((still+=dt)>1.5&&!said&&tm>2.5){said=true;const t=near();
         if(t){const dx=t.p.x-car.position.x,dz=t.p.z-car.position.z;if(Math.hypot(dx,dz)<.24)say('good');else{const u=dx*c-dz*s,w=dx*s+dz*c;say('hint',{dir:Math.abs(u)>Math.abs(w)?(u>0?'오른쪽':'왼쪽'):(w>0?'앞쪽':'뒤쪽')})}}}
     }else if(tm>1.3&&goto(goal,1.7,dt)&&(still+=dt)>.7)drop();
-  }else if(st==='down'){cvx*=.85;cvz*=.85;len=Math.min(stop,len+dt*2.7);if(len>=stop&&tm>.3){held=play?(play.cur.res==='miss'?null:play.tgt):near();const c=inChute(car.position);if(c&&!play)held=null;set('close');gripTo=held?.62:1}
+  }else if(st==='down'){cvx*=.85;cvz*=.85;len=Math.min(stop,len+dt*2.7);if(play?.cur.fx==='stop'&&len>L0+(stop-L0)*.6)set('jam');else if(len>=stop&&tm>.3){held=play?(play.cur.res==='miss'||play.cur.fx==='roll'?null:play.tgt):near();const c=inChute(car.position);if(c&&!play)held=null;set('close');gripTo=held?.62:1}
+  }else if(st==='jam'){dark=1;vx+=rnd(-1,1)*dt*9;if(tm>2.3){dark=0;quake=.25;result='miss';set('up')} // 내려가다 멈추고 불이 깜빡인다
   }else if(st==='close'){if(tm>.65){
+      const f=play?.cur.fx,t=play?.tgt;
+      if(f==='roll'){const x=CHUTE[0]-t.p.x,z=CHUTE[1]-t.p.z,l=Math.hypot(x,z)||1;vx+=x/l*1.7;vz+=z/l*1.7;arc(t,chuteTop(),1.05,.55+Math.max(0,CH+1-t.p.y)*.5,9,intoChute);set('up')}
+      else{
+      if(f==='graze'&&t){t.v.set(-Math.sign(play.off)*2.1,1.7,rnd(-.6,.6))}
       if(held){const d=Math.hypot(held.p.x-car.position.x,held.p.z-car.position.z);held.held=true;held.off=held.p.clone().sub(hubW);held.q=held.m.quaternion.clone();
-        if(play){if(play.cur.res==='slip')slip=['up',rnd(.7,1.2)]}else if(R()>clamp(.95-d*.75,.35,.92))slip=R()<.5?['up',rnd(.5,1.3)]:['carry',rnd(.2,.7)];if(who==='pc'&&!play)say('grab')}
-      else result='miss';set('up')}
+        if(play){if(play.cur.fx==='up')slip=['up',rnd(.8,1.3)];if(play.tgt2&&play.cur.fx==='double'){held2=play.tgt2;held2.held=true;held2.off=held2.p.clone().sub(hubW)}}else if(R()>clamp(.95-d*.75,.35,.92))slip=R()<.5?['up',rnd(.5,1.3)]:['carry',rnd(.2,.7)];if(who==='pc'&&!play)say('grab')}
+      else result='miss';set('up')}}
   }else if(st==='up'){len=Math.max(L0,len-dt*1.9);if(len<=L0)set(held?'carry':'back')
+  }else if(st==='carry'&&held&&play?.cur.fx==='edge'&&edge()<.66){goto(CHUTE,.5,dt);gripTo=.2;release();result='slip';set('late') // 입구 바로 앞에서 놓침
+  }else if(st==='carry'&&held&&/bounce|hang/.test(play?.cur.fx)&&edge()<.1){const t=held,xs=car.position.x-CX>CZ-car.position.z;gripTo=.15;release();t.away=xs?[1,-.25]:[.25,-1];
+    if(play.cur.fx==='bounce'){t.v.set(0,0,0);t.fly=2;t.air=0}
+    else{const rim=V(xs?CX:t.p.x,CH+t.r*.72,xs?Math.max(t.p.z,CZ+.45):CZ);arc(t,rim,.32,0,0,q=>{let u=0;quake=Math.max(quake,.18);q.kin=dt=>{u+=dt;q.m.rotateZ(Math.sin(u*9)*dt*(1+u*1.6));q.p.x=rim.x+Math.sin(u*9)*.05;if(u<1.7)return false;arc(q,V(CHUTE[0],CH-.1,CHUTE[1]),.5,.25,6,intoChute);return true}})} // 칸막이에 걸려 흔들리다 넘어간다
+    set('late')
+  }else if(st==='late'){cvx*=.9;cvz*=.9;if(tm>1.1){gripTo=0;set('back')}
   }else if(st==='carry'){if(goto(CHUTE,1.7,dt)&&tm>.4)set('open')
-  }else if(st==='open'){if(tm>.35){gripTo=0;if(held){if(play)held.prize=true;release()}}if(tm>1.9)set('back')
+  }else if(st==='open'){if(tm>.35){gripTo=0;if(held){if(play){held.prize=true;if(held2)held2.prize=true}release()}}if(tm>1.9)set('back')
   }else if(st==='back'){gripTo=0;if(goto(HOME,2.4,dt)&&tm>(play?.4:1.6)){if(!play)next();else if(play.done&&quiet())scene1(play.i+1)}}
   if(slip&&held&&st===slip[0]&&tm>slip[1]){slip=null;gripTo=.25;release();result='slip'}
   if((result==='slip'||result==='miss')){if(play)react();else say(who==='npc'?'npcfail':result);result='done'}
@@ -869,9 +948,13 @@ function step(dt){
   grip+=(gripTo-grip)*Math.min(1,dt*9);for(const q of prongs)q.rotation.z=.42-grip*.72;
   cable.scale.y=len;cable.position.y=-len/2;hub.position.y=-len;rail.position.z=p.z;
   scene.updateMatrixWorld();hub.getWorldPosition(hubW);
-  if(held?.held){held.off.lerp(d3.set(0,-.84,0),Math.min(1,dt*6));held.p.copy(hubW).add(held.off);dq.setFromEuler(new T.Euler(-sz*.8,view*1.2,sx*.8));held.m.quaternion.slerp(dq,Math.min(1,dt*3))}
+  if(held?.held){held.off.lerp(d3.set(0,-.84,0),Math.min(1,dt*6));held.p.copy(hubW).add(held.off);dq.setFromEuler(new T.Euler(-sz*.8,view*1.2,sx*.8));held.m.quaternion.slerp(dq,Math.min(1,dt*3));
+    if(held2){held.off.x-=dt*1.9;held2.off.lerp(d3.set(.36,-.99,.16),Math.min(1,dt*5));held2.p.copy(hubW).add(held2.off);held2.m.quaternion.slerp(dq,Math.min(1,dt*3))}}
+  for(const t of[...toys])if(t.kin){const f=t.kin,k=f(dt);if(k&&t.kin===f){t.kin=null;t.held=false}}
+  quake*=Math.exp(-3.2*dt);
+  for(let i=shards.length-1;i>=0;i--){const q=shards[i];q.t+=dt;q.v.y-=9*dt;q.e.position.addScaledVector(q.v,dt);q.e.rotation.x+=dt*7;q.e.rotation.y+=dt*5;if(q.t>1.8){scene.remove(q.e);shards.splice(i,1)}}
   phys(dt);
-  const t=near();ring.visible=st==='aim'&&!home&&!play?.fin&&!(play&&!play.cur.res);ring.position.set(p.x,inChute(p)?CH:t?t.p.y+t.r*.6:.05,p.z);
+  const t=near();ring.visible=st==='aim'&&!home&&!play?.fin&&!(play&&(!play.cur.res||play.cur.res==='act'));ring.position.set(p.x,inChute(p)?CH:t?t.p.y+t.r*.6:.05,p.z);
 }
 
 /* ───────── 8. 입력 ───────── */
@@ -893,18 +976,21 @@ function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;if(!w||
   
   const px=Math.min(h-LAP,H*w/(W*2));fit=(h-LAP)/h;cam.setViewOffset(w,h,0,h/2-(h-LAP-px/2),w,h)} // 대사 칸에 덮이는 만큼 위로
 const ro=new ResizeObserver(size);ro.observe($('stage'));size();
-const look=V();
+const look=V(),walls=[];scene.traverse(o=>{if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.map&&o!==crack)walls.push(o.material)});
 function camera(){
   const t=Math.tan(cam.fov*Math.PI/360),e=vw*vw*(3-2*vw),d=Math.max((H/2-.03)/(t*fit),(W-.02-e*.55)/(t*cam.aspect)),a=e*Math.PI/2*.94,b=.13+e*.05,z0=D*(1-e)+W*e;
   look.set(car.position.x*.07*(1-e)*.6,H/2-.04,0);
   cam.position.set(Math.sin(a)*(d+z0),look.y+Math.sin(b)*d,Math.cos(a)*(d+z0));cam.lookAt(look);
+  if(quake>.01){const n=performance.now()/1000;cam.position.x+=Math.sin(n*47)*quake*.16;cam.position.y+=Math.sin(n*61+1)*quake*.12;cam.rotateZ(Math.sin(n*39)*quake*.022)}
+  if(vw>.3)crack.material.opacity=0;else crack.material.opacity=1;
   scene.userData.frame.visible=vw<.3;for(const b of bulbs)b.visible=cam.aspect>1.15||!b.userData.side&&!home;
 }
 let pt=0,acc=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-pt)/1000);pt=now;
   if(!open()){const v=play?play.speed*(play.turbo?6:1):1;talkStep(dt*v);acc+=dt*v;while(acc>=1/60){step(1/60);acc-=1/60}}
   vw+=(view-vw)*Math.min(1,dt*6);camera();
-  bulbs.forEach((b,i)=>b.material.emissiveIntensity=.25+.55*(.5+.5*Math.sin(now/420+i*1.57)));
+  {const k=dark?1-dark*(.45+.25*Math.sin(now/45)*Math.sin(now/130)):1;L.children[0].intensity=2.5*k;L.sun.intensity=1.45*k;for(const m of walls)m.color.setScalar(k)}
+  bulbs.forEach((b,i)=>b.material.emissiveIntensity=dark?0:.25+.55*(.5+.5*Math.sin(now/420+i*1.57)));
   hang.forEach((h,i)=>h.rotation.z=Math.sin(now/1100+i)*.05);
   ren.render(scene,cam);capture()}
 car.position.x=HOME[0];car.position.z=HOME[1];
