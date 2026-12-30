@@ -960,7 +960,7 @@ function step(dt){
   quake*=Math.exp(-3.2*dt);
   for(let i=shards.length-1;i>=0;i--){const q=shards[i];q.t+=dt;q.v.y-=9*dt;q.e.position.addScaledVector(q.v,dt);q.e.rotation.x+=dt*7;q.e.rotation.y+=dt*5;if(q.t>1.8){scene.remove(q.e);shards.splice(i,1)}}
   phys(dt);
-  const t=near();ring.visible=st==='aim'&&!home&&!play?.fin&&!(play&&(!play.cur.res||play.cur.res==='act'));ring.position.set(p.x,inChute(p)?CH:t?t.p.y+t.r*.6:.05,p.z);
+  const t=near();ring.visible=st==='aim'&&!home&&!play;ring.position.set(p.x,inChute(p)?CH:t?t.p.y+t.r*.6:.05,p.z);
 }
 
 /* ───────── 8. 입력 ───────── */
