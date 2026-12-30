@@ -74,7 +74,11 @@ img.face{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display
 .go1 .tk{animation:tk .7s}.go1 .cn{animation:cn .7s}
 @keyframes tk{35%{transform:translateY(15px)}100%{transform:translateY(80px)}}
 @keyframes cn{45%{transform:translate(20px,0)}60%,100%{transform:translate(38px,0) scaleX(.05)}}
-#sub{display:flex;gap:10px;justify-content:center}#sub button{min-height:44px;padding:0 18px;border-radius:22px;background:#ffffff70;font-size:16px}
+#sub{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.fc{position:relative;display:flex;align-items:center;gap:5px;height:48px;padding:0 10px 0 4px;border-radius:24px;background:#fff3e2;font:16px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 #de7893}.fc:active{translate:0 2px;box-shadow:0 2px 0 #de7893}.fc:focus-within{outline:3px solid var(--ink)}
+.fc i{position:relative;width:40px;height:40px;flex:none}.fc img{border-radius:50%}.fc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.fc:not(.has) i::after{content:"+";position:absolute;right:-4px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:#ff7f9f;color:#4a1f30;font:16px/18px Jua,sans-serif;font-style:normal;text-align:center}
+#sub button{min-height:48px;padding:0 9px;border-radius:24px;background:#ffffff70;font-size:15px}
 /* 직접 입력 */
 .two input,.ln input,.dl input[type=text],#mk select{width:100%}#mk select{border:2px solid #f7b6c5;border-radius:14px;min-height:46px;padding:0 8px;background:#fff;font:16px "Gowun Dodum",sans-serif;color:inherit}
 .box{background:#ffe9ee;border-radius:22px;padding:12px;display:grid;gap:9px;margin-bottom:10px}
@@ -90,6 +94,7 @@ img.face{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display
 #rep p{margin:0;font:19px/1.3 Jua,sans-serif;word-break:keep-all}
 #rep div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 [hidden]{display:none!important}
+@media(max-width:379px){#steps{gap:8px}#steps .m{font-size:16px}.fc i{width:34px;height:34px}.fc{font-size:15px;padding-right:7px}#sub{gap:5px}#sub button{padding:0 6px;font-size:14.5px}}
 @media(max-height:640px){#talk{min-height:0;grid-template-columns:64px minmax(0,1fr)}#talk>button{width:64px;height:64px;border-radius:20px}#ctl{padding-block:10px}#pad{width:96px;height:96px}#knob{left:18px;top:18px;width:60px;height:60px}.arc{width:88px;height:88px;font-size:21px}}
 </style>
 <section id="home">
@@ -99,9 +104,9 @@ img.face{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display
     <button class="m" id="oin"><svg viewBox="0 0 96 80"><rect x="50" y="6" width="36" height="66" rx="13" fill="#bdebdb"/><rect x="50" y="6" width="36" height="60" rx="13" fill="#d9f6ec"/><rect x="64" y="17" width="8" height="39" rx="4" fill="#5b3244"/><g class="cn" style="transform-origin:26px 37px"><circle cx="26" cy="39" r="18" fill="#e3b25c"/><circle cx="26" cy="37" r="18" fill="#ffdc7d"/><circle cx="26" cy="37" r="12.500" fill="none" stroke="#e9bb62" stroke-width="2.500"/><path d="M26 29.500l2.300 4.900 5.300.600-3.900 3.700 1 5.300-4.700-2.600-4.700 2.600 1-5.300-3.900-3.700 5.300-.600z" fill="#e9b04f"/></g></svg><span>OOC 입력</span></button>
     <button class="arc" id="ogo" disabled>결과<br>확인</button>
   </div>
-  <div id="sub"><button id="omk">직접 입력</button><button id="osam">예시 보기</button></div>
+  <div id="sub"><label class="fc" id="cinpc"><i><img class="face" id="hinpc" alt=""></i>NPC<input type="file" accept="image/*" id="inpc2" aria-label="NPC 얼굴 이미지 넣기"></label><label class="fc" id="cipc"><i><img class="face" id="hipc" alt=""></i>PC<input type="file" accept="image/*" id="ipc2" aria-label="PC 얼굴 이미지 넣기"></label><button id="omk">직접 입력</button><button id="osam">예시 보기</button></div>
 </section>
-<section id="talk" hidden><button id="tface" aria-label="캐릭터 이미지 바꾸기"><img class="face" id="fbig" alt=""></button><div><h2 id="tname"></h2><p id="line" aria-live="polite"></p></div><div id="cloud" aria-live="polite"><i style="left:4%;top:-15px;width:64px;height:64px"></i><i style="left:21%;top:-26px;width:88px;height:80px"></i><i style="left:46%;top:-20px;width:84px;height:70px"></i><i style="right:7%;top:-16px;width:74px;height:66px"></i><i style="left:12%;bottom:-13px;width:74px;height:54px"></i><i style="left:40%;bottom:-16px;width:92px;height:58px"></i><i style="right:12%;bottom:-12px;width:72px;height:52px"></i><i style="left:20px;bottom:-24px;width:19px;height:19px"></i><i style="left:8px;bottom:-37px;width:11px;height:11px"></i><p id="think"></p></div></section>
+<section id="talk" hidden><button id="tface" aria-label="캐릭터 이미지 바꾸기"><img class="face" id="fbig" alt=""></button><div><h2 id="tname"></h2><p id="line" aria-live="polite"></p></div><div id="cloud" aria-live="polite"><i style="left:4%;top:-15px;width:64px;height:64px"></i><i style="left:21%;top:-26px;width:88px;height:80px"></i><i style="left:46%;top:-20px;width:84px;height:70px"></i><i style="right:7%;top:-16px;width:74px;height:66px"></i><i style="left:12%;bottom:-13px;width:74px;height:54px"></i><i style="left:40%;bottom:-16px;width:92px;height:58px"></i><i style="right:12%;bottom:-12px;width:72px;height:52px"></i><i style="left:16px;bottom:-13px;width:18px;height:18px"></i><i style="left:6px;bottom:-23px;width:10px;height:10px"></i><p id="think"></p></div></section>
 <section id="ctl" hidden><div id="pad" role="group" aria-label="집게 이동 스틱. 키보드 방향키도 됩니다"><div id="knob"></div></div><div id="mid"><div id="hint"></div><button class="pill" id="mquit">그만하기</button></div><button class="arc" id="drop">뽑기</button></section>
 <section id="rep" hidden><p id="cap"></p><div><button class="pill" id="fast">2배속</button><button class="pill" id="skip">다음 장면</button><button class="pill" id="quit">그만 보기</button></div></section>
 </div>
@@ -131,6 +136,7 @@ small{font-size:14px;display:block}
   <div class="who"><label class="pic"><img class="face" id="pnpc" alt=""><input type="file" accept="image/*" id="inpc" aria-label="NPC 얼굴 이미지"></label><div><label for="nnpc">NPC 이름</label><input type="text" id="nnpc" maxlength="20" placeholder="답에서 자동으로 읽어요"></div></div>
   <div class="who"><label class="pic"><img class="face" id="ppc" alt=""><input type="file" accept="image/*" id="ipc" aria-label="PC 얼굴 이미지"></label><div><label for="npc">PC 이름</label><input type="text" id="npc" maxlength="20" placeholder="답에서 자동으로 읽어요"></div></div>
   <small>그림을 누르면 얼굴을 바꿀 수 있어요. 안 해도 되고, 한 번 하면 이 브라우저에 저장돼요.</small>
+  <button type="button" class="go b" id="fdel" hidden>기본 얼굴로 되돌리기</button>
   <details><summary>OOC 고치기 (<span id="ocnt"></span>자)</summary><textarea id="otext" rows="14" aria-label="OOC 내용"></textarea><button type="button" class="go b" id="oreset">처음 OOC로 되돌리기</button></details>
   <details><summary>직접 뽑기</summary><small>스틱으로 직접 집게를 움직여요. 아래는 그때 나오는 NPC 대사예요. 한 줄에 하나씩, "대사 | 속마음"으로 씁니다. {pc} 내 이름, {item} 인형 이름, {dir} 방향</small>
   <div class="row" style="margin:12px 0"><button type="button" class="go" id="mgo">직접 뽑기 시작</button><button type="button" class="go b" id="reset">대사 되돌리기</button></div>
@@ -286,7 +292,7 @@ const EXTRA=face('#b9a6d6','#ffe3e9'); // NPC와 PC가 아닌 사람
 let auto={}; // 답에서 읽은 이름
 const nm=w=>cfg[w]?.name||auto[w]||DEF[w]?.name||w,im=w=>cfg[w]?.img||DEF[w]?.img||EXTRA;
 function paint(){
-  $('ppc').src=im('pc');$('pnpc').src=im('npc');const w=talk?.w||'npc';if(w)$('fbig').src=im(w);
+  $('hipc').src=$('ppc').src=im('pc');$('hinpc').src=$('pnpc').src=im('npc');$('cinpc').classList.toggle('has',!!cfg.npc.img);$('cipc').classList.toggle('has',!!cfg.pc.img);$('fdel').hidden=!cfg.npc.img&&!cfg.pc.img;const w=talk?.w||'npc';if(w)$('fbig').src=im(w);
   $('tname').textContent=nm(w);
   if(document.activeElement!==$('nnpc'))$('nnpc').value=cfg.npc.name||'';if(document.activeElement!==$('npc'))$('npc').value=cfg.pc.name||'';oocText()
 }
@@ -318,11 +324,13 @@ $('otext').oninput=e=>{cfg.ooc=e.target.value.trim()&&e.target.value!==OOC?e.tar
 $('oreset').onclick=()=>{cfg.ooc='';save();$('otext').value=OOC;oocText()};
 $('npc').oninput=e=>{cfg.pc.name=e.target.value.trim();save();paint()};
 $('reset').onclick=()=>{cfg.lines={};save();fillLines()};
-for(const[id,w]of[['inpc','npc'],['ipc','pc']])$(id).onchange=e=>{
-  const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();
+$('fdel').onclick=()=>{delete cfg.npc.img;delete cfg.pc.img;save();paint()};
+for(const[id,w]of[['inpc','npc'],['ipc','pc'],['inpc2','npc'],['ipc2','pc']])$(id).onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
   i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,360/Math.min(i.width,i.height));
     c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
     cfg[w].img=c.toDataURL('image/webp',.88);URL.revokeObjectURL(u);save();paint()};
+  i.onerror=()=>{URL.revokeObjectURL(u);$('tip').textContent='이 그림은 열 수 없어요. JPG나 PNG로 넣어 주세요'};
   i.src=u};
 $('gear').onclick=$('tface').onclick=()=>$('set').showModal();
 const bag={pc:[],npc:[]},tries={pc:0,npc:0},spent={};let fee=1000,unit='원';
