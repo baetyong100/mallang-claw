@@ -232,7 +232,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}};
 /* OOC: 아래 글을 고치면 채팅에 보내는 지시문이 바뀐다. 양식을 바꾸면 parse()도 함께 고칠 것 */
 /* 결과 연출: 이름, 갈래(win 뽑음 · slip 놓침 · miss 빈손 · act 집게를 쓰지 않음) */
 const FX={win:['성공','win'],double:['두개성공','win'],roll:['굴려넣기','win'],hang:['걸렸다성공','win'],up:['들다놓침','slip'],edge:['입구앞놓침','slip'],bounce:['칸막이튕김','slip'],graze:['스침','miss'],miss:['헛손질','miss'],stop:['기계멈춤','miss'],shake:['흔들기','act'],shakewin:['흔들어서성공','act'],break:['부수기','act'],breakwin:['부숴서꺼냄','act'],gift:['꺼내줌','act']};
-const SHAPES='사람, 사람긴머리, 곰, 토끼, 고양이, 강아지, 여우, 늑대, 호랑이, 사자, 햄스터, 펭귄, 새, 고래, 공룡, 용, 유령, 별, 하트, 딸기';
+const SHAPES='사람,사람긴머리,곰,토끼,고양이,강아지,여우,늑대,호랑이,사자,햄스터,펭귄,새,고래,공룡,용,유령,별,하트,딸기,만두';
 const OOC=`[OOC: 잠시 롤플레잉 중단. 본편에 영향을 주지 않는 새로운 에피소드로, NPC와 PC가 함께 인형뽑기를 한다.
 NPC와 PC의 설정, 성격, 말투, 세계관, 페르소나, 로어북, 유저노트, 지금까지의 대화와 서사, 현재 관계성을 종합해 반영한다. 관계를 억지로 연인으로 만들거나 앞서 나가지 말고, 실제 서사에서 쌓인 만큼만 보여 준다.
 
@@ -246,7 +246,7 @@ NPC와 PC의 설정, 성격, 말투, 세계관, 페르소나, 로어북, 유저�
 - NPC를 닮은 인형, PC를 닮은 인형, NPC가 뽑고 싶은 인형, PC가 뽑고 싶은 인형 중 서사에 어울리는 것만 고른다. 한 종류로만 채워도 된다.
 - 몸체(가장 가까운 것): ${SHAPES}
 - 색: #RRGGBB 4개. 사람은 머리/눈/옷/피부, 나머지는 몸/배/장식/눈
-- 소품: 왕관, 안경, 모자, 리본, 목도리, 꽃, 망토, 뿔, 날개, 안대, 없음
+- 소품: 왕관,안경,선글라스,모자,리본,목도리,꽃,망토,뿔,날개,안대,군번줄,없음
 
 ■ 출력
 - 코드블록 하나에 아래 양식만 쓴다. 한 항목은 한 줄, 칸은 |로 나눈다.
@@ -496,7 +496,7 @@ $('reply').oninput=()=>{const no=take($('reply').value);$('oerr').hidden=!no||no
 $('ox').onclick=()=>$('ooc').close();
 
 /* 직접 입력: 칸을 채우면 AI 답과 같은 양식의 글로 바꿔서 take()에 넘긴다 */
-const FITS=['없음','왕관','안경','모자','리본','목도리','꽃','망토','뿔','날개','안대'],RES=[['','뽑지 않는 장면'],...Object.entries(FX).map(([k,v])=>[k,v[0]])];
+const FITS=['없음','왕관','안경','선글라스','모자','리본','목도리','꽃','망토','뿔','날개','안대','군번줄'],RES=[['','뽑지 않는 장면'],...Object.entries(FX).map(([k,v])=>[k,v[0]])];
 const PRE=['#F6C6A8','#FFF8EE','#FF9DB4','#4B2C3A'],PREP=['#8A5A44','#5B8FD0','#FFB3C5','#FFE6D8'];
 const newDoll=()=>({shape:'토끼',cols:[...PRE],fit:'없음',name:'',why:''}),newScene=()=>({w:'pc',n:1,doll:'',doll2:'',fx:'win',during:'',talk:[['pc','','']],after:[['npc','','']]});
 let mk=null;
@@ -512,7 +512,7 @@ function mkDraw(){ // data-p는 mk 안의 경로. 입력하면 그 자리에 바
   const who=w=>[['npc',f.names.npc||'NPC'],['pc',f.names.pc||'PC'],['','지문'],...(w&&!/^n?pc$/.test(w)?[[w,w]]:[])];
   const lines=(a,p)=>a.map((l,i)=>`<div class="ln"><select data-p="${p}.${i}.0" data-r aria-label="말하는 사람">${opt(who(l[0]),l[0])}</select>${inp(`${p}.${i}.1`,l[1],l[0]?'대사':'행동이나 상황')}<button class="x" data-del="${p}.${i}" aria-label="이 줄 지우기">×</button>${l[0]?`<span class="th">${inp(`${p}.${i}.2`,l[2],'속마음 (구름 말풍선)')}</span>`:''}</div>`).join('')+`<button class="x" data-add="${p}">대사 추가</button>`;
   $('mkf').innerHTML=`<div class="box"><div class="two">${inp('names.npc',f.names.npc,'NPC 이름')}${inp('names.pc',f.names.pc,'PC 이름')}</div>${inp('title',f.title,'사건 제목')}${inp('intro',f.intro,'어쩌다 하게 됐는지')}<div class="two"><input type="text" inputmode="decimal" data-p="fee" value="${f.fee||1000}" aria-label="1판 가격">${inp('unit',f.unit,'화폐')}</div></div>
-  <h3>인형</h3>${f.dolls.map((d,i)=>{const p=/사람/.test(d.shape);return`<div class="box dl"><img src="${d.pic||(d.pic=pic(d))}" alt="" data-img="${i}"><div>${inp(`dolls.${i}.name`,d.name,'인형 이름')}<div class="two"><select data-p="dolls.${i}.shape" data-r aria-label="모양">${opt(SHAPES.split(', '),d.shape)}</select><select data-p="dolls.${i}.fit" data-r aria-label="소품">${opt(FITS,d.fit||'없음')}</select></div>
+  <h3>인형</h3>${f.dolls.map((d,i)=>{const p=/사람/.test(d.shape);return`<div class="box dl"><img src="${d.pic||(d.pic=pic(d))}" alt="" data-img="${i}"><div>${inp(`dolls.${i}.name`,d.name,'인형 이름')}<div class="two"><select data-p="dolls.${i}.shape" data-r aria-label="모양">${opt(SHAPES.split(','),d.shape)}</select><select data-p="dolls.${i}.fit" data-r aria-label="소품">${opt(FITS,d.fit||'없음')}</select></div>
     <div class="cs">${(p?['머리','눈','옷','피부']:['몸','배','장식','눈']).map((n,j)=>`<label>${n}<input type="color" data-p="dolls.${i}.cols.${j}" value="${d.cols[j]}"></label>`).join('')}</div>${f.dolls.length>1?`<button class="x" data-del="dolls.${i}">인형 빼기</button>`:''}</div></div>`}).join('')}${f.dolls.length<8?'<button class="ad" data-add="dolls">인형 추가</button>':''}
   <h3 style="margin-top:18px">장면</h3>${f.scenes.map((s,i)=>`<div class="box"><div class="two"><select data-p="scenes.${i}.w" aria-label="뽑는 사람">${opt(who().slice(0,2),s.w)}</select><select data-p="scenes.${i}.fx" data-r aria-label="결과">${opt(RES,s.fx||'')}</select></div>
     ${s.fx?`<div class="two"><select data-p="scenes.${i}.doll" aria-label="노린 인형">${opt(f.dolls.map((d,j)=>d.name||d.shape+' 인형 '+(j+1)),s.doll)}</select><label style="display:flex;align-items:center;gap:6px"><input type="text" inputmode="numeric" data-p="scenes.${i}.n" value="${s.n||1}"><span style="flex:none">번째</span></label></div>${s.fx==='double'?`<label>같이 나오는 인형<select data-p="scenes.${i}.doll2">${opt(f.dolls.map((d,j)=>d.name||d.shape+' 인형 '+(j+1)),s.doll2)}</select></label>`:''}<small>뽑기 전</small>`:''}${lines(s.talk,`scenes.${i}.talk`)}${s.fx?`${inp(`scenes.${i}.during`,s.during,'집게나 기계가 움직일 때 지문')}<small>뽑은 뒤</small>${lines(s.after,`scenes.${i}.after`)}`:''}
@@ -522,7 +522,7 @@ const at=p=>{const k=p.split('.'),l=k.pop();return[k.reduce((o,q)=>o[q],mk),l]};
 const mkSave=()=>{for(const s of mk.scenes){const ns=mk.dolls.map((d,j)=>d.name||d.shape+' 인형 '+(j+1));if(s.fx&&!ns.includes(s.doll))s.doll=ns[0];if(s.fx==='double'&&!ns.includes(s.doll2))s.doll2=ns.find(n=>n!==s.doll)||ns[0]}cfg.draft=toText(mk);save()};
 function mkOpen(raw){mk=parse(raw||'');if(!mk.dolls.length)mk.dolls=[newDoll()];if(!mk.scenes.length)mk.scenes=[newScene()];
   for(const w of['npc','pc']){mk.names[w]=mk.names[w]===w.toUpperCase()?'':mk.names[w]||'';mk.rec[w]=mk.rec[w]||{n:0,time:''}}
-  for(const d of mk.dolls){const k=SHAPES.split(', ');if(!k.includes(d.shape))d.shape=/긴/.test(d.shape)?'사람긴머리':k.find(q=>d.shape.includes(q))||'곰';d.fit=FITS.find(q=>d.fit.startsWith(q))||'없음';d.cols=(/사람/.test(d.shape)?PREP:PRE).map((v,i)=>d.cols[i]||v)}
+  for(const d of mk.dolls){const k=SHAPES.split(',');if(!k.includes(d.shape))d.shape=/긴/.test(d.shape)?'사람긴머리':k.find(q=>d.shape.includes(q))||'곰';d.fit=FITS.find(q=>d.fit.startsWith(q))||'없음';d.cols=(/사람/.test(d.shape)?PREP:PRE).map((v,i)=>d.cols[i]||v)}
   for(const s of mk.scenes){for(const k of['doll','doll2']){const m=s.fx&&s[k]&&mk.dolls.find(d=>key(d.name)===key(s[k]));if(m)s[k]=m.name}}
   mkSave();mkDraw()}
 $('mkf').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const[o,l]=at(p),old=o[l];o[l]=e.target.value;
@@ -555,7 +555,7 @@ function settle(c,dolls){
   else if(f==='slip')f=/칸막이|모서리|튕/.test(t)?'bounce':/출구|입구|직전|코앞/.test(t)?'edge':'up';
   else if(f==='miss')f=/멈추|멈춘|멈췄|고장|정전/.test(t)?'stop':/스치|스쳐|건드|밀려/.test(t)?'graze':'miss';
   c.fx=f;c.res=FX[f][1];if(c.res!=='act'&&!c.n)c.n=1}
-const FIT=/^(왕관|안경|모자|리본|목도리|꽃|망토|뿔|날개|안대|없음)/;
+const FIT=/^(왕관|안경|선글라스|모자|리본|목도리|꽃|망토|뿔|날개|안대|군번줄|없음)/;
 function parse(raw){
   let t=raw.replace(/｜/g,'|').replace(/```\w*/g,'\n').replace(/\*\*/g,'');
   if((t.match(/^[\s\-•>|]*(인형|장면|말|지문|결과)\s*\|/gm)||[]).length<6) // 줄바꿈이 사라진 답
@@ -693,6 +693,9 @@ const KIND={
  chick:['병아리',(c,b,x)=>[['s',c,[0,-.03,0],[.44,.45,.41]],['s',b,[0,-.18,.1],[.31,.27,.33]],...eyes(.12,.385,.16),['c',x,[0,.03,.44],[.075,.075,.05],[Math.PI/2,0,0]],...two(i=>[['s',c,[i*.42,-.08,.02],[.09,.2,.16],[0,0,i*.45]],['s',x,[i*.16,-.47,.16],[.12,.05,.15]]]),['s',c,[0,.45,0],[.05,.11,.05]],['s',c,[.07,.43,0],[.04,.09,.04],[0,0,-.6]]]],
  whale:['고래',(c,b,x)=>[['s',c,[0,-.02,0],[.5,.39,.43]],['s',b,[0,-.15,.07],[.42,.27,.39]],...eyes(.04,.405,.21),...two(i=>[['s',c,[i*.47,-.2,.08],[.2,.06,.12],[0,0,-i*.5]],['s',c,[i*.15,.33,-.42],[.19,.07,.12],[0,i*.4,i*.4]],['s',x,[i*.07,.47,.02],[.045,.11,.045],[0,0,-i*.5]]]),['s',c,[0,.14,-.36],[.13,.2,.16],[-.5,0,0]]]],
  star:['별',(c,b,x)=>[['star',c,[0,-.02,0],.95],...eyes(.02,.27,.13),['s','#ff8fa6',[0,-.06,.27],[.03,.022,.015]],...bow(x,.33,.23)]],
+ mandu:['만두',(c,b,x)=>[['s',c,[0,-.12,0],[.5,.36,.36]],['s',c,[0,.1,-.02],[.4,.27,.22]],['s',b,[0,-.3,.04],[.42,.17,.32]],
+  ...[-3,-2,-1,0,1,2,3].map(i=>['s',c,[i*.125,.33-i*i*.028,-.02],[.09,.12,.085],[.12,0,-i*.2]]),...[-2.5,-1.5,-.5,.5,1.5,2.5].map(i=>['s',dim(c),[i*.125,.2-i*i*.026,.175],[.013,.12,.02],[-.45,0,-i*.2]]),
+  ...eyes(-.08,.335,.16),['s',INK,[0,-.165,.345],[.032,.02,.015]],...two(i=>[['s',c,[i*.47,-.16,.08],[.1,.075,.09],[0,0,i*.5]],['s',x,[i*.17,-.46,.12],[.11,.055,.14]]])]],
  berry:['딸기',(c,b,x)=>[['s',c,[0,.08,0],[.44,.37,.41]],['s',c,[0,-.14,0],[.34,.37,.32]],...eyes(.03,.385,.15),['s',INK,[0,-.045,.395],[.03,.018,.015]],...[0,1,2,3,4,5].map(i=>['s',x,[Math.sin(i*1.047)*.2,.41,Math.cos(i*1.047)*.2],[.1,.05,.2],[.35,i*1.047,0]]),['s',x,[0,.5,0],[.045,.12,.045]],...[[-.24,.26,.3],[.24,.26,.3],[0,.29,.36],[-.17,-.25,.3],[.17,-.25,.3],[0,-.35,.27],[.36,-.02,.2],[-.36,-.02,.2]].map(p=>['s',b,p,[.022,.032,.02]])]],
  dino:['공룡',(c,b,x)=>[head(c),...body(c,b),['s',c,[0,.05,.22],[.27,.18,.22]],...eyes(.21,.36,.17),...two(i=>[['s',INK,[i*.06,.1,.43],.016]]),...[[.5,.02,.11],[.42,-.22,.12],[.2,-.36,.11],[-.06,-.3,.1]].map(([y,z,s])=>['c',x,[0,y,z],[s*.7,s,s],[-.3-(.5-y)*1.5,0,0]]),['s',c,[0,-.42,-.32],[.14,.13,.25]]]],
  dog:['강아지',(c,b,x)=>[head(c),...body(c,b),...muzzle(b,INK),...eyes(.18,.36),...two(i=>[['s',dim(c),[i*.4,.17,0],[.1,.24,.13],[0,0,i*.25]]]),['s',c,[0,-.34,-.29],[.06,.15,.06],[-.7,0,0]],['s',x,[0,-.07,.06],[.27,.05,.25]],['s','#ffe08a',[0,-.12,.31],.05]]],
@@ -713,22 +716,26 @@ const SKIN=[['bear','크림','#ffe3bd','#fff6e4','#ff9db4'],['bear','핑크','#f
  ['bunny','우유','#fff4ec','#ffc6d2','#a9d8f5'],['bunny','라벤더','#d9ccf3','#fff0f6','#ffdf87'],['bunny','복숭아','#ffcfb5','#fff1e6','#a7e0cb'],
  ['cat','버터','#ffe29a','#fff7dc','#ff9db4'],['cat','민트','#b8ead7','#f4fff9','#ffb3c2'],['chick','노랑','#ffe588','#fff6cf','#ffb07c'],
  ['whale','하늘','#a5d5f2','#f4fcff','#d6f1ff'],['whale','핑크','#ffc0d0','#fff5f5','#d6f1ff'],['star','노랑','#ffdf80','#fff','#ff9db4'],['star','민트','#aee8d5','#fff','#ffdf87'],
- ['berry','','#ff94a4','#fff0b0','#9fdcae'],['dino','연두','#c3e8a8','#fbffe2','#ffc07f'],['dino','라벤더','#cfc4f0','#fbf5ff','#ffb3c8'],['penguin','하늘','#a9cdee','#fff','#ffc27f'],['ghost','','#fffaf6','#fff','#ffb7c8'],['heart','핑크','#ffabbf','#fff','#fff0b0']]
+ ['berry','','#ff94a4','#fff0b0','#9fdcae'],['dino','연두','#c3e8a8','#fbffe2','#ffc07f'],['dino','라벤더','#cfc4f0','#fbf5ff','#ffb3c8'],['penguin','하늘','#a9cdee','#fff','#ffc27f'],['ghost','','#fffaf6','#fff','#ffb7c8'],['heart','핑크','#ffabbf','#fff','#fff0b0'],['mandu','','#fff1dc','#ffe3bd','#ffb7c8']]
  .map(([k,n,...c])=>({name:(n?n+' ':'')+KIND[k][0]+' 인형',geo:build(KIND[k][1](...c))}));
 const thumbs=(()=>{const s=new T.Scene();s.add(lights());const m=new T.Mesh(SKIN[0].geo,plush);m.rotation.set(.1,-.35,0);s.add(m);
  const c=new T.PerspectiveCamera(26,1,.1,20);c.position.set(0,.25,3.7);c.lookAt(0,.08,0);
  return a=>{ren.setSize(120,120,false);for(const k of a){m.geometry=k.geo;ren.render(s,c);k.thumb=ren.domElement.toDataURL('image/png')}}})();
 thumbs(SKIN);
 /* 답에 적힌 모양 이름 → 인형 종류. 목록에 없는 말은 비슷한 것으로 */
-const ALIAS=[[/사람|인간|캐릭터/,'person'],[/곰|판다/,'bear'],[/토끼/,'bunny'],[/호랑/,'tiger'],[/고양|표범|재규어|냥/,'cat'],[/사자/,'lion'],[/강아지|개$|멍/,'dog'],[/여우/,'fox'],[/늑대/,'wolf'],[/햄스터|다람|쥐/,'hamster'],[/펭귄/,'penguin'],[/새|병아리|오리|독수리|까마귀|부엉/,'chick'],[/고래|상어|물고기/,'whale'],[/공룡/,'dino'],[/용|드래곤/,'dragon'],[/유령/,'ghost'],[/별/,'star'],[/하트/,'heart'],[/딸기/,'berry']];
-const TOPY={person:.58,whale:.35,star:.4,heart:.27,chick:.4,hamster:.4,penguin:.41,ghost:.5,berry:.46},EY={person:[.11,.41],chick:[.12,.43],hamster:[.12,.43],penguin:[.13,.43],whale:[.04,.45,.21],star:[.02,.3,.13],heart:[.02,.28,.13],ghost:[.1,.41],berry:[.03,.43]};
+const ALIAS=[[/사람|인간|캐릭터/,'person'],[/곰|판다/,'bear'],[/토끼/,'bunny'],[/만두|교자|딤섬/,'mandu'],[/호랑/,'tiger'],[/고양|표범|재규어|냥/,'cat'],[/사자/,'lion'],[/강아지|개$|멍/,'dog'],[/여우/,'fox'],[/늑대/,'wolf'],[/햄스터|다람|쥐/,'hamster'],[/펭귄/,'penguin'],[/새|병아리|오리|독수리|까마귀|부엉/,'chick'],[/고래|상어|물고기/,'whale'],[/공룡/,'dino'],[/용|드래곤/,'dragon'],[/유령/,'ghost'],[/별/,'star'],[/하트/,'heart'],[/딸기/,'berry']];
+const TOPY={person:.58,whale:.35,star:.4,heart:.27,chick:.4,hamster:.4,penguin:.41,ghost:.5,berry:.46,mandu:.35},EY={person:[.11,.41],chick:[.12,.43],hamster:[.12,.43],penguin:[.13,.43],whale:[.04,.45,.21],star:[.02,.3,.13],heart:[.02,.28,.13],ghost:[.1,.41],berry:[.03,.43],mandu:[-.08,.375,.16]};
 function wear(f,k,x){ // 소품: 머리 높이(t)와 눈 위치(y,z)에 맞춰 얹는다
   const t=TOPY[k]??.48,[y,z,e=.15]=EY[k]||[.18,.41],G='#ffd76e';
   if(/왕관/.test(f))return[['s',G,[0,t+.03,0],[.19,.06,.19]],...[0,1,2,3,4].map(i=>['c',G,[Math.sin(i*1.257)*.15,t+.12,Math.cos(i*1.257)*.15],[.055,.11,.055]]),['s','#ff7f9f',[0,t+.05,.185],.035]];
+  if(/선글라스/.test(f))return[...two(i=>[['s','#33222f',[i*e,y-.01,z+.025],[.115,.095,.05]],['s','#7d6a8c',[i*e-.035,y+.03,z+.068],[.03,.018,.012],[0,0,.5]],['s','#33222f',[i*(e+.15),y+.03,z-.07],[.055,.016,.09]]]),['s',G,[0,y+.035,z+.045],[.07,.016,.02]]];
+  if(/군번줄/.test(f)){const q={chick:1,hamster:1,penguin:1,whale:1,ghost:1,berry:1,mandu:1}[k],w=q?(k==='whale'||k==='mandu'?.5:.425):.27,n=q?.42:.25,h=k==='mandu'?-.19:q?-.1:-.09,m='#c9ced8'; // 구슬 줄과 인식표 두 장
+    return[...Array.from({length:26},(_,i)=>{const a=i/26*6.283,c=Math.cos(a);return['s','#8d97ab',[Math.sin(a)*w,h-Math.max(0,c)*.12,c*n+.01],.027]}),
+      ...[[-.045,.2,'#c3cad8',.045],[.05,-.16,'#e3e7ef',.075]].flatMap(([x,q,k,d])=>[['s','#7f899d',[x,h-.25,n+d],[.088,.125,.022],[-.12,0,q]],['s',k,[x,h-.25,n+d+.012],[.07,.105,.022],[-.12,0,q]]]),['s','#7f899d',[.052,h-.225,n+.108],[.036,.009,.006],[-.12,0,-.16]],['s','#7f899d',[.048,h-.26,n+.109],[.036,.009,.006],[-.12,0,-.16]]]}
   if(/안경/.test(f))return[...two(i=>[['t','#5b3244',[i*e,y,z+.045],[.095,.095,.09]],['s','#5b3244',[i*(e+.14),y+.01,z-.06],[.06,.012,.05]]]),['s','#5b3244',[0,y+.01,z+.05],[.05,.013,.013]]];
   if(/모자/.test(f))return[['s',x,[0,t-.05,0],[.37,.045,.36]],['s',x,[0,t+.03,0],[.25,.21,.25]],['s','#fff8ec',[0,t,0],[.265,.04,.265]]];
   if(/리본/.test(f))return bow(x,t-.03,.2);
-  if(/목도리/.test(f)&&{chick:1,hamster:1,penguin:1,whale:1,ghost:1,berry:1}[k]){const w=k==='whale'?.525:.455;return[['s',x,[0,-.13,.01],[w,.075,k==='whale'?.45:.435]],['s',x,[.14,-.26,.4],[.065,.13,.04],[.25,0,.2]]]}
+  if(/목도리/.test(f)&&{chick:1,hamster:1,penguin:1,whale:1,ghost:1,berry:1,mandu:1}[k]){const w=k==='whale'||k==='mandu'?.525:.455;const y=k==='mandu'?-.25:-.13;return[['s',x,[0,y,.01],[w,.075,k==='whale'?.45:.435]],['s',x,[.14,y-.13,.4],[.065,.13,.04],[.25,0,.2]]]}
   if(/목도리/.test(f))return[['s',x,[0,-.08,.05],[.31,.085,.29]],['s',x,[.13,-.23,.29],[.065,.15,.04],[0,0,.2]]];
   if(/꽃/.test(f))return[...[0,1,2,3,4].map(i=>['s','#fff',[.24+Math.sin(i*1.257)*.07,t-.07+Math.cos(i*1.257)*.07,.22],[.05,.05,.03]]),['s',G,[.24,t-.07,.245],.04]];
   if(/망토/.test(f))return[['s',x,[0,-.3,-.25],[.4,.36,.09],[.25,0,0]],['s',x,[0,-.07,.03],[.3,.06,.28]],['s',G,[0,-.09,.31],.045]];
